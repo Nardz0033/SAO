@@ -638,7 +638,6 @@ body { font-family: Inter, 'DM Sans', Arial, sans-serif; color: #1e293b; }
   .welcome-banner { padding: 16px; }
 }
 
-
 /* Keep the wide navigation to one row and move secondary sections into More. */
 .side-nav { flex-direction: row; flex-wrap: nowrap; }
 .side-brand { flex-direction: row; align-items: center; gap: 0; white-space: nowrap; }
@@ -870,3 +869,38 @@ body { font-family: Inter, 'DM Sans', Arial, sans-serif; color: #1e293b; }
 .event-form-actions .btn-primary { width: auto; }
 @media (max-width: 600px) { .modal-scrim:has(.event-modal) { padding: max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom)); } .event-modal { width: 100%; max-height: 94vh; max-height: 94dvh; padding: 22px 16px 0; border-radius: 16px; } .event-modal .field-grid,.event-modal .period-create-form .field-grid { grid-template-columns: minmax(0,1fr); } .event-form { gap: 12px; padding-right: 2px; } .event-form-actions { justify-content: stretch; gap: 8px; padding-bottom: max(14px,env(safe-area-inset-bottom)); } .event-form-actions .btn { flex: 1 1 0; min-width: 0; padding-inline: 10px; } }
 @media (prefers-reduced-motion: reduce) { .event-modal { animation: none; } }
+
+/* Final workspace theme overrides keep the shared landing page header consistent. */
+.workspace { padding-top: 0; }
+.workspace .side-nav { min-height: 82px; margin-bottom: 28px; border-bottom: 1px solid rgba(255,255,255,.13); background: rgba(7,20,43,.88); box-shadow: 0 8px 24px rgba(4,14,31,.16); }
+.workspace .side-brand-main { align-items: center; gap: 10px; }
+.workspace .side-brand .brand-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.workspace .side-brand .brand-connect { color: #6d89bd; font-size: 17px; }
+.workspace .side-brand .brand-campus { display: block; margin: 0; color: #91a5c7; font-size: 8px; line-height: 1.2; letter-spacing: 1.05px; white-space: nowrap; }
+.workspace .side-links button, .workspace .nav-more-toggle { color: #f2f6ff; font-size: 14px; font-weight: 700; }
+.workspace .side-links button svg { display: none; }
+.workspace .side-links button:hover, .workspace .nav-more-toggle:hover, .workspace .nav-more-wrap.open .nav-more-toggle { color: #fff; background: rgba(255,255,255,.1); }
+.workspace .side-links button.selected { color: #fff; background: transparent; box-shadow: inset 0 -3px #7ea5ff; }
+.workspace .side-links button.selected svg { display: none; }
+.workspace .workspace-nav-account .avatar { border: 0; background: #e5edff; color: #315bd2; }
+.workspace .workspace-nav-account .icon-button, .workspace .workspace-nav-toggle { border-color: rgba(255,255,255,.3); background: rgba(255,255,255,.08); color: #f5f8ff; }
+.workspace .workspace-nav-account .icon-button:hover, .workspace .workspace-nav-toggle:hover { background: rgba(255,255,255,.16); }
+.workspace .workspace-top h1 { color: #f4f7ff; }
+.workspace .workspace-top .crumb { color: #d8e3f7; }
+.workspace .panel { box-shadow: 0 10px 28px rgba(4,15,35,.14); }
+.workspace .nav-more-menu { border-color: rgba(219,230,250,.8); background: #102442; }
+.workspace .nav-more-menu button { color: #e8efff; }
+.workspace .nav-more-menu button.selected { background: rgba(82,125,220,.25); }
+@media (max-width: 1100px) {
+  .workspace .side-nav { min-height: 72px; }
+  .workspace .workspace-nav-toggle { background: rgba(255,255,255,.08); color: #f5f8ff; }
+  .workspace .side-links { border-top-color: rgba(255,255,255,.16); }
+  .workspace .side-links button { color: #f2f6ff; }
+}
+@media (max-width: 767px) {
+  .workspace .side-nav { min-height: 64px; margin-bottom: 18px; }
+  .workspace .workspace-nav-toggle { width: 44px; min-height: 44px; margin: 0; justify-content: center; padding: 0; }
+  .workspace .side-links { padding-top: 9px; }
+  .workspace .side-links button svg { display: block; }
+  .workspace .side-links button.selected { background: rgba(82,125,220,.25); box-shadow: inset 3px 0 #7ea5ff; }
+}
