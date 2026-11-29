@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { ArrowRight, Bell, CalendarDays, ChevronLeft, ChevronRight, FileText, MessageSquareText, Sparkles, X } from 'lucide-react'
+import { ArrowRight, Bell, CalendarDays, ChevronLeft, ChevronRight, FileText, MessageSquareText, Sparkles, Trash2, X } from 'lucide-react'
 import type { ServiceRequest } from '../lib/supabase'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 
 type Role = 'student' | 'staff' | 'admin'
-type Announcement = { id: string; title: string; content: string; category: string; published_at: string | null }
+type Announcement = { id: string; title: string; content: string; category: string; published_at: string | null; image_path:string|null }
 type Event = { id: string; title: string; location: string; start_at: string; capacity: number | null }
 type Appointment = { id: string; purpose: string; appointment_date: string; start_time: string; status: string }
 
@@ -75,8 +75,8 @@ type Semester={id:string;name:string;academic_year:string;starts_on:string;ends_
 function weekStart(date:Date){const result=new Date(date.getFullYear(),date.getMonth(),date.getDate());result.setDate(result.getDate()-(result.getDay()+6)%7);return result}
 function toLocalInput(value:string){const date=new Date(value);const local=new Date(date.getTime()-date.getTimezoneOffset()*60000);return local.toISOString().slice(0,16)}
 
-export function AnnouncementsScreen({ role, announcements, onCreate }: { role: Role; announcements: Announcement[]; onCreate: () => void }) {
-  return <section className="panel standalone-panel"><div className="panel-heading"><div><span className="eyebrow eyebrow-muted">OFFICE UPDATES</span><h2>Announcements</h2></div>{role !== 'student' && <button className="btn btn-primary btn-small" onClick={onCreate}>New announcement</button>}</div>{announcements.length ? announcements.map(item => <article className="announcement-row" key={item.id}><span className="update-mark"><Bell size={16}/></span><div><small>{item.category} · {item.published_at ? new Date(item.published_at).toLocaleDateString() : 'Published'}</small><h3>{item.title}</h3><p>{item.content}</p></div></article>) : <Empty icon={<Bell/>} title="No published announcements" text="Authorized SAO staff can publish office updates for students here."/>}</section>
+export function AnnouncementsScreen({ role, announcements, onCreate, onDelete }: { role: Role; announcements: Announcement[]; onCreate: () => void; onDelete:(item:Announcement)=>void }) {
+  return <section className="panel standalone-panel"><div className="panel-heading"><div><span className="eyebrow eyebrow-muted">OFFICE UPDATES</span><h2>Announcements</h2></div>{role !== 'student' && <button className="btn btn-primary btn-small" onClick={onCreate}>New announcement</button>}</div>{announcements.length ? announcements.map(item => <article className="announcement-row" key={item.id}>{item.image_path&&supabase&&<img className="announcement-row-image" src={supabase.storage.from('sao-announcement-images').getPublicUrl(item.image_path).data.publicUrl} alt=""/>}<span className="update-mark"><Bell size={16}/></span><div><small>{item.category} · {item.published_at ? new Date(item.published_at).toLocaleDateString() : 'Published'}</small><h3>{item.title}</h3><p>{item.content}</p></div>{role!=='student'&&<button className="remove-role" aria-label={`Delete announcement ${item.title}`} title="Delete announcement" onClick={()=>onDelete(item)}><Trash2 size={15}/></button>}</article>) : <Empty icon={<Bell/>} title="No published announcements" text="Authorized SAO staff can publish office updates for students here."/>}</section>
 }
 
 function Stat({ label, value, icon, tone, onClick }: { label: string; value: number; icon: ReactNode; tone: string; onClick: () => void }) { return <button className="stat-card" onClick={onClick} aria-label={`${label}: ${value}. Open details`}><span className={`stat-icon ${tone}`}>{icon}</span><span className="stat-label">{label}</span><b>{value}</b><small>View details <ArrowRight size={11}/></small></button> }

@@ -765,6 +765,10 @@ body { font-family: Inter, 'DM Sans', Arial, sans-serif; color: #1e293b; }
 .announcement-dialog-date { margin: 0 0 24px; color: #8290a5; font-size: 12px; }
 .announcement-dialog-copy { color: #52647e; font-size: 15px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
 .announcement-dialog-note { display: flex; align-items: center; gap: 8px; margin-top: 25px; padding: 12px 14px; border-radius: 10px; background: #fff7e8; color: #9a641f; font-size: 12px; font-weight: 700; }
+.announcement-image { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.announcement-image + .announcement-content { position:relative; }
+.announcement-dialog-image { display:block; width:100%; max-height:340px; margin:18px 0 22px; border-radius:14px; object-fit:cover; }
+.announcement-row-image { width:132px; height:88px; flex:0 0 auto; border-radius:10px; object-fit:cover; }
 @keyframes announcement-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes announcement-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes announcement-dialog-in { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
