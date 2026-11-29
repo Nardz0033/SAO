@@ -44,8 +44,8 @@ function Shell() {
       <div className="top-actions">{session ? <><Link to={role === 'student' ? '/student/dashboard' : `/${role === 'super_admin' ? 'admin' : role}/dashboard`} className="btn btn-quiet">My workspace <ArrowRight size={15}/></Link><div className="profile-menu-wrap" ref={profileMenuRef}><button className="avatar" title="Open profile menu" aria-label="Open profile menu" aria-expanded={profileMenuOpen} onClick={()=>setProfileMenuOpen(value=>!value)}>{profilePhotoUrl?<img src={profilePhotoUrl} alt=""/>:profile?.full_name?.[0]?.toUpperCase() || 'U'}<ChevronDown size={12} className="avatar-chevron"/></button>{profileMenuOpen&&<div className="profile-dropdown" role="menu"><div className="profile-dropdown-user"><b>{profile?.full_name||'SAO Connect user'}</b><small>{profile?.email||session.user.email}</small></div><button role="menuitem" onClick={()=>{setProfileMenuOpen(false);setProfileViewerOpen(true)}}><UserRound size={16}/>View Profile</button><button role="menuitem" onClick={()=>{setProfileMenuOpen(false);setProfileEditorOpen(true)}}><Camera size={16}/>Edit Profile</button><button role="menuitem" onClick={()=>{setProfileMenuOpen(false);navigate('/reset-password')}}><Settings size={16}/>Account Settings</button><button role="menuitem" className="profile-logout" onClick={()=>void signOut()}><LogOut size={16}/>Logout</button></div>}</div></> : <><Link to="/login" className="btn btn-quiet">Log in</Link><Link to="/register" className="btn btn-primary">Get started <ArrowUpRight size={16}/></Link></>}</div>
     </div></header>
     <Suspense fallback={<div className="loading-screen"><div className="loader"/><span>Loading your workspace</span></div>}><Routes>
-      <Route path="/" element={<Landing/>}/>
-      <Route path="/login" element={<AuthPage mode="login" notify={setNotice}/>}/><Route path="/register" element={<AuthPage mode="register" notify={setNotice}/>}/><Route path="/forgot-password" element={<AuthPage mode="forgot" notify={setNotice}/>}/><Route path="/reset-password" element={<ResetPasswordPage notify={setNotice}/>}/>
+      <Route path="/" element={session?<Navigate to={dashboardFor(role)} replace/>:<Landing/>}/>
+      <Route path="/login" element={session?<Navigate to={dashboardFor(role)} replace/>:<AuthPage mode="login" notify={setNotice}/>}/><Route path="/register" element={session?<Navigate to={dashboardFor(role)} replace/>:<AuthPage mode="register" notify={setNotice}/>}/><Route path="/forgot-password" element={<AuthPage mode="forgot" notify={setNotice}/>}/><Route path="/reset-password" element={<ResetPasswordPage notify={setNotice}/>}/>
       <Route path="/help" element={<HelpPage/>}/>
       <Route path="/student/*" element={<Protected role="student"><Workspace role="student" notify={setNotice}/></Protected>}/>
       <Route path="/staff/*" element={<Protected role="staff"><Workspace role="staff" notify={setNotice}/></Protected>}/>
@@ -57,6 +57,8 @@ function Shell() {
     <Footer workspace={location.pathname.startsWith('/student') || location.pathname.startsWith('/staff') || location.pathname.startsWith('/admin')}/>
   </>
 }
+
+function dashboardFor(role:string){return role==='super_admin'||role==='admin'?'/admin/dashboard':role==='staff'?'/staff/dashboard':'/student/dashboard'}
 
 function Protected({ role, children }: { role:'student'|'staff'|'admin'; children:React.ReactNode }) {
  const {session,roles,loading}=useAuth(); const loc=useLocation()
