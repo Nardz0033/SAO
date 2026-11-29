@@ -40,6 +40,10 @@
   .topbar .nav-links a{color:#172b47!important}
   .topbar .nav-links a:hover{color:#3868eb!important}
 }
+@media(max-width:700px){
+  .topbar .mobile-menu{display:none!important}
+  .topbar .nav-links,.topbar .nav-links.open{display:none!important}
+}
 .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:480px){.field-grid{grid-template-columns:1fr}}
 /* Admin workspace panels */
