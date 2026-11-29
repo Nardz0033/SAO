@@ -34,6 +34,12 @@
   .chat-launcher{bottom:70px}
   body{overflow-x:hidden}
 }
+@media(max-width:700px){
+  .topbar .mobile-menu{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:max(10px,env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;background:#243e68!important;color:#fff!important}
+  .topbar .nav-links{position:fixed!important;top:auto!important;left:12px!important;right:12px!important;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 56px)!important;background:#fff!important;color:#172b47!important}
+  .topbar .nav-links a{color:#172b47!important}
+  .topbar .nav-links a:hover{color:#3868eb!important}
+}
 .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:480px){.field-grid{grid-template-columns:1fr}}
 /* Admin workspace panels */
