@@ -19,6 +19,21 @@
 @media(max-width:390px){.hero h1{font-size:37px}.hero-art{transform:scale(.68);height:275px;margin-bottom:-48px}.trust-line{gap:5px}.hero-buttons{gap:7px}.hero-buttons .btn{padding:11px 12px}.welcome-art{width:57px;height:57px}.welcome-art>svg{width:29px}.announcement-card{grid-template-columns:92px 1fr}.announcement-meta{display:grid;gap:4px}.workspace-top h1{font-size:16px}.side-links button{padding:0 6px}.side-links button svg{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .field-error{font-size:8px;color:#b85048}
+@media(max-width:700px){
+  .topbar-inner{padding-inline:14px;gap:8px;min-width:0}
+  .topbar .brand{min-width:0;gap:7px}
+  .topbar .brand-logo{width:86px}
+  .topbar .brand-campus{display:none}
+  .topbar .brand-connect{font-size:13px}
+  .topbar .top-actions{flex:0 0 auto}
+  .topbar .top-actions .btn-primary{padding:9px 10px;font-size:9px}
+  .mobile-menu{position:fixed;z-index:91;left:50%;right:auto;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:8px;width:min(220px,calc(100vw - 32px));height:46px;border:0;border-radius:14px;background:#243e68;color:#fff;box-shadow:0 8px 24px #10264742;font-size:13px;font-weight:700}
+  .mobile-menu svg{width:18px;height:18px}
+  .nav-links,.nav-links.open{position:fixed;z-index:90;top:auto;left:12px;right:12px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 56px);width:auto;padding:16px 18px 18px;border:1px solid #e9edf4;border-radius:16px;background:#fff;box-shadow:0 12px 32px #19345b25;flex-direction:column;gap:16px}
+  .nav-links{display:none}.nav-links.open{display:flex}
+  .chat-launcher{bottom:70px}
+  body{overflow-x:hidden}
+}
 .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:480px){.field-grid{grid-template-columns:1fr}}
 /* Admin workspace panels */
