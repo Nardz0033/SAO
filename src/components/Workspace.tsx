@@ -105,13 +105,14 @@ type WorkspaceNotification={id:string;title:string;message:string;notification_t
 function NotificationList({onOpenRequest,onOpenAppointment,onOpenAnnouncement,onOpenEvent}:{onOpenRequest:(id:string)=>void;onOpenAppointment:(id:string)=>void;onOpenAnnouncement:(id:string)=>void;onOpenEvent:(id:string)=>void}){
  const{profile}=useAuth();
  const[items,setItems]=useState<WorkspaceNotification[]>([]);
- const pendingRead=useRef(new Set<string>());
+ const[filter,setFilter]=useState<'all'|'unread'|'read'>('all');
+ const[hasMore,setHasMore]=useState(false);
  useEffect(()=>{
   if(!supabase||!profile)return;
-  void supabase.from('notifications').select('id,title,message,notification_type,related_entity_type,related_entity_id,is_read,created_at').eq('recipient_id',profile.id).order('created_at',{ascending:false}).limit(30).then(({data})=>{if(data)setItems(data as WorkspaceNotification[])});
+  void supabase.from('notifications').select('id,title,message,notification_type,related_entity_type,related_entity_id,is_read,created_at',{count:'exact'}).eq('recipient_id',profile.id).order('created_at',{ascending:false}).limit(30).then(({data,count})=>{if(data)setItems(data as WorkspaceNotification[]);setHasMore((count??0)>30)});
   const channel=supabase.channel(`notifications-${profile.id}`).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:`recipient_id=eq.${profile.id}`},payload=>{
    const incoming=payload.new as WorkspaceNotification;
-   setItems(current=>[incoming,...current.filter(item=>item.id!==incoming.id)].slice(0,30));
+   setItems(current=>[incoming,...current.filter(item=>item.id!==incoming.id)]);
   }).on('postgres_changes',{event:'UPDATE',schema:'public',table:'notifications',filter:`recipient_id=eq.${profile.id}`},payload=>{
    const incoming=payload.new as WorkspaceNotification;
    setItems(current=>current.map(item=>item.id===incoming.id?incoming:item));
@@ -120,26 +121,14 @@ function NotificationList({onOpenRequest,onOpenAppointment,onOpenAnnouncement,on
  },[profile?.id]);
  async function setReadState(item:WorkspaceNotification,is_read:boolean){if(!supabase||!profile)return;const{error}=await supabase.from('notifications').update({is_read}).eq('id',item.id).eq('recipient_id',profile.id);if(!error)setItems(current=>current.map(row=>row.id===item.id?{...row,is_read}:row))}
  async function clearNotification(item:WorkspaceNotification){if(!supabase||!profile)return;const{error}=await supabase.from('notifications').delete().eq('id',item.id).eq('recipient_id',profile.id);if(!error)setItems(current=>current.filter(row=>row.id!==item.id))}
- useEffect(()=>{
-  if(!profile||typeof IntersectionObserver==='undefined')return;
-  const observer=new IntersectionObserver(entries=>{
-   for(const entry of entries){
-    if(!entry.isIntersecting)continue;
-    const id=(entry.target as HTMLElement).dataset.notificationId;
-    const item=items.find(row=>row.id===id);
-    if(item&&!item.is_read&&!pendingRead.current.has(item.id)){
-     pendingRead.current.add(item.id);
-     void setReadState(item,true).finally(()=>pendingRead.current.delete(item.id));
-    }
-    observer.unobserve(entry.target);
-   }
-  },{threshold:.6});
-  document.querySelectorAll<HTMLElement>('.notification-row.unread[data-notification-id]').forEach(row=>observer.observe(row));
-  return()=>observer.disconnect();
- },[items,profile?.id]);
+ async function clearAll(){if(!supabase||!profile||!items.length)return;const{error}=await supabase.from('notifications').delete().eq('recipient_id',profile.id);if(!error)setItems([])}
+ async function markAllRead(){if(!supabase||!profile)return;const{error}=await supabase.from('notifications').update({is_read:true}).eq('recipient_id',profile.id).eq('is_read',false);if(!error)setItems(current=>current.map(row=>({...row,is_read:true})))}
+ async function loadMore(){if(!supabase||!profile||!hasMore)return;const{data,error}=await supabase.from('notifications').select('id,title,message,notification_type,related_entity_type,related_entity_id,is_read,created_at').eq('recipient_id',profile.id).order('created_at',{ascending:false}).range(items.length,items.length+29);if(error)return;if(data){setItems(current=>{const known=new Set(current.map(item=>item.id));return [...current,...(data as WorkspaceNotification[]).filter(item=>!known.has(item.id))]});setHasMore(data.length===30)}}
  function open(item:WorkspaceNotification){if(!item.is_read)void setReadState(item,true);if(!item.related_entity_id)return;if(item.related_entity_type==='service_request')onOpenRequest(item.related_entity_id);if(item.related_entity_type==='appointment')onOpenAppointment(item.related_entity_id);if(item.related_entity_type==='announcement')onOpenAnnouncement(item.related_entity_id);if(item.related_entity_type==='event')onOpenEvent(item.related_entity_id);if(item.related_entity_type==='private_conversation')window.dispatchEvent(new CustomEvent('sao-open-chat',{detail:{conversationId:item.related_entity_id}}))}
- return <>{items.length?items.map(n=><article className={`notification-row notification-row-clickable ${n.is_read?'read':'unread'}`} data-notification-id={n.id} key={n.id} role={n.related_entity_id?'button':undefined} tabIndex={n.related_entity_id?0:undefined} onClick={event=>{if((event.target as HTMLElement).closest('button'))return;open(n)}} onKeyDown={event=>{if(event.target!==event.currentTarget)return;if(event.key==='Enter'||event.key===' '){event.preventDefault();open(n)}}}><span className="update-mark">{n.related_entity_type==='appointment'?<CalendarDays size={15}/>:n.related_entity_type==='event'?<CalendarDays size={15}/>:<Bell size={15}/>}</span><div><b>{n.title}</b><p>{n.message}</p><small>{new Date(n.created_at).toLocaleString()}</small>{n.related_entity_id&&<button className="notification-open" onClick={event=>{event.stopPropagation();open(n)}}>{n.related_entity_type==='service_request'?'View request':n.related_entity_type==='appointment'?'View appointment':n.related_entity_type==='announcement'?'View announcement':n.related_entity_type==='event'?'View event':n.related_entity_type==='private_conversation'?'Open conversation':'View details'} <ArrowRight size={13}/></button>}</div><button className="notification-clear" aria-label={`Clear ${n.title} notification`} title="Clear notification" onClick={()=>void clearNotification(n)}><Trash2 size={15}/></button></article>):<Empty icon={<Bell/>} title="You’re all caught up" text="You’re up to date. New request and appointment updates will appear here."/>}</>
+ const visible=items.filter(item=>filter==='all'||(filter==='unread'?!item.is_read:item.is_read));
+ return <><div className="notification-center-toolbar"><div className="notification-filter-tabs" role="tablist" aria-label="Filter notifications">{(['all','unread','read'] as const).map(value=><button key={value} role="tab" aria-selected={filter===value} className={filter===value?'active':''} onClick={()=>setFilter(value)}>{value[0].toUpperCase()+value.slice(1)}{value==='unread'?` (${items.filter(item=>!item.is_read).length})`:''}</button>)}</div><div className="notification-bulk-actions"><button onClick={()=>void markAllRead()} disabled={!items.some(item=>!item.is_read)}><Check size={14}/> Mark all as read</button><button onClick={()=>void clearAll()} disabled={!items.length}><Trash2 size={14}/> Clear all</button></div></div>{visible.length?visible.map(n=><article className={`notification-row notification-row-clickable ${n.is_read?'read':'unread'}`} data-notification-id={n.id} key={n.id} role={n.related_entity_id?'button':undefined} tabIndex={n.related_entity_id?0:undefined} onClick={event=>{if((event.target as HTMLElement).closest('button'))return;open(n)}} onKeyDown={event=>{if(event.target!==event.currentTarget)return;if(event.key==='Enter'||event.key===' '){event.preventDefault();open(n)}}}><span className="update-mark">{n.related_entity_type==='appointment'?<CalendarDays size={15}/>:n.related_entity_type==='event'?<CalendarDays size={15}/>:<Bell size={15}/>}</span><div><b>{n.title}</b><p>{n.message}</p><small title={new Date(n.created_at).toLocaleString()}>{relativeNotificationTime(n.created_at)}</small>{!n.is_read&&<button className="notification-open" onClick={event=>{event.stopPropagation();void setReadState(n,true)}}>Mark as read</button>}{n.related_entity_id&&<button className="notification-open" onClick={event=>{event.stopPropagation();open(n)}}>{n.related_entity_type==='service_request'?'View request':n.related_entity_type==='appointment'?'View appointment':n.related_entity_type==='announcement'?'View announcement':n.related_entity_type==='event'?'View event':n.related_entity_type==='private_conversation'?'Open conversation':'View details'} <ArrowRight size={13}/></button>}</div><button className="notification-clear" aria-label={`Delete ${n.title} notification`} title="Delete notification" onClick={()=>void clearNotification(n)}><Trash2 size={15}/></button></article>):<Empty icon={<Bell/>} title={filter==='all'?'You’re all caught up':`No ${filter} notifications`} text={filter==='all'?'New request, message, and campus updates will appear here.':'Try another filter to see your notification history.'}/ >}{hasMore&&<button className="btn btn-outline btn-small notification-load-more" onClick={()=>void loadMore()}>Load more</button>}</>
 }
+function relativeNotificationTime(value:string){const seconds=Math.max(0,Math.floor((Date.now()-new Date(value).getTime())/1000));if(seconds<60)return 'Just now';const minutes=Math.floor(seconds/60);if(minutes<60)return `${minutes} minute${minutes===1?'':'s'} ago`;const hours=Math.floor(minutes/60);if(hours<24)return `${hours} hour${hours===1?'':'s'} ago`;if(hours<48)return 'Yesterday';return new Date(value).toLocaleDateString()}
 
 type AppointmentSummary={id:string;purpose:string;appointment_date:string;start_time:string;status:string}
 type AppointmentRow={id:string;purpose:string;appointment_date:string;start_time:string;end_time:string;status:string;student_notes:string|null}

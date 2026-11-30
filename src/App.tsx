@@ -21,6 +21,7 @@ function Shell() {
   const [profileViewerOpen, setProfileViewerOpen] = useState(false)
   const profileMenuRef = useRef<HTMLDivElement>(null)
   const location = useLocation(); const navigate = useNavigate()
+  useEffect(()=>{if(!notice)return;const timer=window.setTimeout(()=>setNotice(''),5000);return()=>window.clearTimeout(timer)},[notice])
   const role = roles.includes('super_admin') ? 'super_admin' : roles.includes('admin') ? 'admin' : roles.includes('staff') ? 'staff' : 'student'
   useEffect(() => { setMenuOpen(false) }, [location.pathname])
   useEffect(() => {

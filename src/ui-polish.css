@@ -663,7 +663,7 @@ body { font-family: Inter, 'DM Sans', Arial, sans-serif; color: #1e293b; }
 /* Refine nav proportions and preserve clear space below the sticky bar. */
 .side-nav {
   box-sizing: border-box; height: 92px; min-height: 92px; padding-block: 8px;
-  display: grid; grid-template-columns: 190px minmax(0, 1fr) auto; gap: 20px;
+  display: grid; grid-template-columns: 310px minmax(0, 1fr) auto; gap: 20px;
 }
 .side-brand { min-width: 0; }
 .side-brand-main { flex-wrap: nowrap; }
@@ -686,7 +686,7 @@ body { font-family: Inter, 'DM Sans', Arial, sans-serif; color: #1e293b; }
 
 /* Prevent the nav links from painting into the fixed-width account area. */
 @media (min-width: 1101px) {
-  .side-nav { grid-template-columns: 190px minmax(0, 1fr) auto; }
+  .side-nav { grid-template-columns: 310px minmax(0, 1fr) auto; }
   .side-links { min-width: 0; width: 100%; justify-content: stretch; }
   .side-links > button { flex: 1 1 0; min-width: 0; justify-content: center; padding-inline: 5px; font-size: clamp(11px, .72vw, 13px); }
   .nav-more-wrap { flex: 1 1 0; min-width: 0; }
@@ -928,3 +928,6 @@ body { font-family: Inter, 'DM Sans', Arial, sans-serif; color: #1e293b; }
   .workspace .side-nav .side-links button svg { display: block; flex: 0 0 16px; }
   .workspace .workspace-main { width: calc(100% - 28px); margin-inline: auto; }
 }
+.notification-center-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:12px;border:1px solid #e6ece8;border-radius:13px;background:#fbfdfb}.notification-filter-tabs,.notification-bulk-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.notification-filter-tabs button,.notification-bulk-actions button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:8px;background:transparent;padding:8px 10px;color:#53645b;font:inherit;font-size:.78rem;cursor:pointer}.notification-filter-tabs button.active{background:#e7f3eb;color:#176b4a;font-weight:700}.notification-bulk-actions button:hover:not(:disabled){background:#edf3ef;color:#176b4a}.notification-bulk-actions button:disabled{opacity:.45;cursor:not-allowed}.notification-row>div{min-width:0}.notification-row small{display:block;color:#77847d;font-size:.72rem;margin-top:5px}.notification-row .notification-open{margin:7px 10px 0 0}.notification-load-more{display:flex;margin:14px auto 0}
+.toast{animation:notification-toast-lifecycle 5s ease-out both}@keyframes notification-toast-lifecycle{0%{opacity:0;transform:translateY(-8px)}6%{opacity:1;transform:translateY(0)}94%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-5px)}}
+@media(max-width:560px){.notification-center-toolbar{align-items:flex-start}.notification-bulk-actions{width:100%;justify-content:flex-end}.notification-filter-tabs{width:100%}.notification-filter-tabs button{flex:1;justify-content:center}}
