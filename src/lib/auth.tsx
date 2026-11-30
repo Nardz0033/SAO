@@ -36,7 +36,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     void refresh()
     if (!supabase) return
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, next) => {
+      if (event === 'PASSWORD_RECOVERY' && next?.user) {
+        window.sessionStorage.setItem('sao-password-recovery-user', next.user.id)
+      }
       setSession(next)
       window.setTimeout(() => void refresh(), 0)
     })
