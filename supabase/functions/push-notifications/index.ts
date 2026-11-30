@@ -55,7 +55,7 @@ Deno.serve(async (request) => {
     publicKey,
     privateKey,
   }
-  const payload = JSON.stringify({ title: item.title, body: item.message, tag: item.id, url: '/' })
+  const payload = JSON.stringify({ title: item.title, body: item.message, tag: item.id, url: `/?notification_id=${encodeURIComponent(item.id)}` })
   const outcomes = await Promise.allSettled(subscriptions.map(async (subscription) => {
     if (!isAllowedPushEndpoint(subscription.endpoint)) {
       await serviceClient.from('push_subscriptions').delete().eq('id', subscription.id)

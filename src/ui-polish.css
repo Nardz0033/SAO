@@ -772,6 +772,7 @@ body { font-family: Inter, 'DM Sans', Arial, sans-serif; color: #1e293b; }
 .announcement-row-clickable:hover,.announcement-row-clickable:focus-visible { background:#f8faff; box-shadow:0 0 0 10px #f8faff; outline:none; }
 .notification-row-clickable { cursor:pointer; border-radius:8px; transition:background .15s,box-shadow .15s; }
 .notification-row-clickable:hover,.notification-row-clickable:focus-visible { background:#f8faff; box-shadow:0 0 0 10px #f8faff; outline:none; }
+.notification-row.notification-targeted { background:#edf5ef; box-shadow:0 0 0 3px #c6e3d0; }
 .announcement-detail>small { color:#8997ab; font-size:12px; }
 .announcement-detail>p { color:#64748b; line-height:1.75; white-space:pre-wrap; }
 .announcement-detail-image { display:block; width:100%; max-height:260px; margin:0 0 18px; border-radius:10px; object-fit:cover; }
