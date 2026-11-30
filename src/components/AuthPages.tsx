@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, Eye, EyeOff, LockKeyhole, ShieldCheck, WandSparkles } from 'lucide-react'
 import { useForm } from 'react-hook-form'
@@ -9,7 +9,8 @@ export function AuthPage({ mode, notify }: { mode: 'login'|'register'|'forgot'; 
  const [busy,setBusy]=useState(false); const [error,setError]=useState(''); const [showPassword,setShowPassword]=useState(false); const nav=useNavigate(); const location=useLocation()
  const authSchema=z.object({name:z.string().trim().optional(),email:z.email('Enter a valid email address.'),password:z.string().optional(),confirmPassword:z.string().optional()}).superRefine((values,ctx)=>{if(mode==='register'&&values.password!==values.confirmPassword)ctx.addIssue({code:'custom',path:['confirmPassword'],message:'Passwords do not match.'})})
  type AuthFields=z.infer<typeof authSchema>
- const {register:bind,handleSubmit,formState:{errors:fieldErrors},watch,setValue}=useForm<AuthFields>({resolver:zodResolver(authSchema)})
+ const {register:bind,handleSubmit,formState:{errors:fieldErrors},watch,setValue,reset}=useForm<AuthFields>({resolver:zodResolver(authSchema)})
+ useEffect(()=>{reset();setError('');setShowPassword(false)},[mode,reset])
  const password=watch('password')||''
  const strength=password.length===0?0:password.length<8?1:password.length<12?2:password.length>=16&&/[A-Z]/.test(password)&&/[a-z]/.test(password)&&/\d/.test(password)&&/[^A-Za-z0-9]/.test(password)?4:3
  const strengthLabel=['','Weak','Fair','Good','Strong'][strength]

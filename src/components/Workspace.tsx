@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, Bell, CalendarDays, Camera, Check, FileText, LockKeyhole, LogOut, Menu, Sparkles, Users, X, UserRound, Settings } from 'lucide-react'
+import { ArrowRight, Bell, CalendarDays, Camera, Check, FileText, LockKeyhole, LogOut, Menu, Sparkles, Users, X, UserRound, Settings, Trash2 } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { isSupabaseConfigured, supabase, type ServiceRequest } from '../lib/supabase'
 import { announcementSchema, appointmentSchema, eventSchema, requestSchema } from '../lib/schemas'
@@ -118,6 +118,7 @@ function NotificationList({onOpenRequest,onOpenAppointment,onOpenAnnouncement}:{
   return()=>{void supabase?.removeChannel(channel)}
  },[profile?.id]);
  async function setReadState(item:WorkspaceNotification,is_read:boolean){if(!supabase||!profile)return;const{error}=await supabase.from('notifications').update({is_read}).eq('id',item.id).eq('recipient_id',profile.id);if(!error)setItems(current=>current.map(row=>row.id===item.id?{...row,is_read}:row))}
+ async function clearNotification(item:WorkspaceNotification){if(!supabase||!profile)return;const{error}=await supabase.from('notifications').delete().eq('id',item.id).eq('recipient_id',profile.id);if(!error)setItems(current=>current.filter(row=>row.id!==item.id))}
  useEffect(()=>{
   if(!profile||typeof IntersectionObserver==='undefined')return;
   const observer=new IntersectionObserver(entries=>{
@@ -136,7 +137,7 @@ function NotificationList({onOpenRequest,onOpenAppointment,onOpenAnnouncement}:{
   return()=>observer.disconnect();
  },[items,profile?.id]);
  function open(item:WorkspaceNotification){if(!item.is_read)void setReadState(item,true);if(!item.related_entity_id)return;if(item.related_entity_type==='service_request')onOpenRequest(item.related_entity_id);if(item.related_entity_type==='appointment')onOpenAppointment(item.related_entity_id);if(item.related_entity_type==='announcement')onOpenAnnouncement(item.related_entity_id);if(item.related_entity_type==='private_conversation')window.dispatchEvent(new CustomEvent('sao-open-chat',{detail:{conversationId:item.related_entity_id}}))}
- return <>{items.length?items.map(n=><article className={`notification-row ${n.is_read?'read':'unread'}`} data-notification-id={n.id} key={n.id}><span className="update-mark">{n.related_entity_type==='appointment'?<CalendarDays size={15}/>:<Bell size={15}/>}</span><div><b>{n.title}</b><p>{n.message}</p><small>{new Date(n.created_at).toLocaleString()}</small>{n.related_entity_type==='service_request'&&n.related_entity_id&&<button className="notification-open" onClick={()=>open(n)}>View request <ArrowRight size={13}/></button>}{n.related_entity_type==='appointment'&&n.related_entity_id&&<button className="notification-open" onClick={()=>open(n)}>View appointment <ArrowRight size={13}/></button>}{n.related_entity_type==='announcement'&&n.related_entity_id&&<button className="notification-open" onClick={()=>open(n)}>View announcement <ArrowRight size={13}/></button>}{n.related_entity_type==='private_conversation'&&n.related_entity_id&&<button className="notification-open" onClick={()=>open(n)}>Open conversation <ArrowRight size={13}/></button>}</div></article>):<Empty icon={<Bell/>} title="You’re all caught up" text="You’re up to date. New request and appointment updates will appear here."/>}</>
+ return <>{items.length?items.map(n=><article className={`notification-row ${n.is_read?'read':'unread'}`} data-notification-id={n.id} key={n.id}><span className="update-mark">{n.related_entity_type==='appointment'?<CalendarDays size={15}/>:<Bell size={15}/>}</span><div><b>{n.title}</b><p>{n.message}</p><small>{new Date(n.created_at).toLocaleString()}</small>{n.related_entity_type==='service_request'&&n.related_entity_id&&<button className="notification-open" onClick={()=>open(n)}>View request <ArrowRight size={13}/></button>}{n.related_entity_type==='appointment'&&n.related_entity_id&&<button className="notification-open" onClick={()=>open(n)}>View appointment <ArrowRight size={13}/></button>}{n.related_entity_type==='announcement'&&n.related_entity_id&&<button className="notification-open" onClick={()=>open(n)}>View announcement <ArrowRight size={13}/></button>}{n.related_entity_type==='private_conversation'&&n.related_entity_id&&<button className="notification-open" onClick={()=>open(n)}>Open conversation <ArrowRight size={13}/></button>}</div><button className="notification-clear" aria-label={`Clear ${n.title} notification`} title="Clear notification" onClick={()=>void clearNotification(n)}><Trash2 size={15}/></button></article>):<Empty icon={<Bell/>} title="You’re all caught up" text="You’re up to date. New request and appointment updates will appear here."/>}</>
 }
 
 type AppointmentSummary={id:string;purpose:string;appointment_date:string;start_time:string;status:string}
