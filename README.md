@@ -9,7 +9,7 @@ SAOConnect is a student-facing Student Affairs Office portal built with React, V
 - **Data:** Supabase PostgreSQL with UUID relationships, constraints, indexes, triggers, and RLS on all public application tables.
 - **Files:** A private `request-attachments` Storage bucket limited to PDF, JPEG, and PNG files up to 10 MiB. Storage path access rules are included.
 - **Authorization:** A trusted `user_roles` table; public registration always creates a student role. Elevated role assignment is a project-owner action.
-- **Realtime:** Request status changes create private in-app notifications. The notification center also subscribes to the signed-in student's notification inserts; enable `public.notifications` in the Supabase Realtime publication for live delivery.
+- **Realtime:** Notification inserts update the in-app center and toast through Supabase Realtime. Optional browser push uses a user-enabled service worker subscription, VAPID delivery from a Supabase Edge Function, and per-user subscription policies.
 
 ## Database relationships
 
@@ -91,6 +91,7 @@ Replace the placeholder with the verified account UUID. Never expose this SQL op
 - Staff/admin workspace shells with assigned request visibility, published announcements, and role-gated navigation.
 - Announcement publishing for authorized staff/admin users.
 - RLS-protected normalized schema, starter service categories, request status history trigger, appointment overlap constraint, event capacity guard, and private Storage bucket rules.
+- Optional Web Push subscriptions for supported browsers and devices. Users opt in from Notifications; permission is requested only after that explicit action. Push delivery uses the existing Supabase project and a VAPID key pair, so no Firebase account or custom domain is required.
 - Reduced-motion support, keyboard-accessible form labels and controls, responsive layouts, loading/empty/error states, and toast feedback.
 
 ## Known limitations
@@ -100,7 +101,7 @@ This is a functional foundation, not a complete university deployment. No Supaba
 - Staff/admin record-management workflows are not all present yet. Role management, appointment scheduling/availability management, event editing/cancellation, feedback reporting, audit-log generation, CSV export, and system settings still need UI and trusted server-side implementation.
 - Student request attachments are represented in the schema and private bucket but upload, metadata validation on a trusted boundary, and signed-URL retrieval are not wired into the form.
 - Appointment booking reads availability and writes a request; the database overlap constraint is in place, but actual Supabase migration execution is required before it can provide enforcement.
-- Request status notifications and the student notification center are connected. Appointment reminders, announcement notifications, event messages, and email/push delivery still need separate triggers or delivery providers.
+- Push delivery requires the `push-notifications` Edge Function and its VAPID and webhook secrets to be deployed to the same Supabase project. Browser/device support varies; users can keep using in-app notifications if push is unavailable or denied.
 - Announcement/event image upload, public detail routes, knowledge-base editing, analytics charts, automated email/push reminders, and audit event capture are not implemented.
 - Password reset email and recovery screen are implemented; configure Supabase redirect URLs to allow `/reset-password` in each environment.
 - Form validation tests and a database RLS access test script are included. RLS tests require a local Supabase stack and have not run because the Supabase CLI/project is not configured in this workspace.
