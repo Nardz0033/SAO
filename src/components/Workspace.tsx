@@ -40,7 +40,8 @@ export function Workspace({role,notify}:{role:'student'|'staff'|'admin';notify:(
  useEffect(()=>{
   if(!supabase||!profile)return
   let active=true
-  const refreshUnread=async()=>{const{count}=await supabase!.from('notifications').select('id',{count:'exact',head:true}).eq('recipient_id',profile.id).eq('is_read',false);if(active)setUnreadNotificationCount(count??0)}
+  let unreadRequest=0
+  const refreshUnread=async()=>{const request=++unreadRequest;const{count}=await supabase!.from('notifications').select('id',{count:'exact',head:true}).eq('recipient_id',profile.id).eq('is_read',false);if(active&&request===unreadRequest)setUnreadNotificationCount(count??0)}
   void refreshUnread()
   void supabase.from('notification_preferences').select('sound_enabled').eq('user_id',profile.id).maybeSingle().then(({data})=>{if(active&&data)setSoundEnabled(data.sound_enabled)})
   const channel=supabase.channel(`notification-count-${profile.id}`).on('postgres_changes',{event:'*',schema:'public',table:'notifications',filter:`recipient_id=eq.${profile.id}`},payload=>{void refreshUnread();if(payload.eventType==='INSERT'){const item=payload.new as {id:string;title:string;message:string};notify(`${item.title}: ${item.message}`);if(soundEnabled)playNotificationSound()}}).subscribe()
