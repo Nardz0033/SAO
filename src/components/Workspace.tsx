@@ -69,7 +69,7 @@ export function Workspace({role,notify}:{role:'student'|'staff'|'admin';notify:(
  {!isSupabaseConfigured&&<div className="config-callout workspace-config"><LockKeyhole size={18}/><div><b>Connect your Supabase project to activate this workspace.</b><span>Add your project URL and publishable key to the local <code>.env</code> file, then apply the migration. Read <Link to="/help">setup help</Link> for steps.</span></div></div>}
  {busy?<div className="workspace-skeleton"><div/><div/><div/></div>:<>
    {tab==='Overview'&&<OverviewScreen role={role} requests={requests} announcements={announcements} events={events} nextAppointment={nextAppointment} metrics={metrics} onNewRequest={()=>setShowForm(true)} onSelectRequest={setSelectedRequest} onNavigate={setTab} onRegisterEvent={id=>void registerEvent(id)}/>}
-   {tab==='My requests'&&role==='student'&&<MyRequestsPanel key={requestRevision} onSelect={setSelectedRequest}/>}
+   {tab==='My requests'&&role==='student'&&<MyRequestsPanel key={requestRevision} onSelect={setSelectedRequest} onNewRequest={()=>setShowForm(true)}/>}
    {tab==='SAO Services'&&role==='student'&&<SAOServices/>}
    {tab==='Requests'&&role!=='student'&&<StaffRequestsPanel canAssign={admin} notify={notify}/>}
  {tab==='Appointments'&&<section className="panel standalone-panel"><div className="panel-heading"><div><span className="eyebrow eyebrow-muted">MAKE TIME FOR SUPPORT</span><h2>Appointments</h2></div></div>{role==='staff'?<StaffSchedule/>:<><MyAppointments focusId={focusAppointmentId}/><AppointmentForm role={role} notify={notify}/></>}</section>}

@@ -443,6 +443,7 @@ body { font-family: Inter, 'DM Sans', Arial, sans-serif; color: #1e293b; }
 .work-grid { gap: 16px; margin-top: 0; }
 .panel { border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; background: #fff; box-shadow: 0 4px 14px rgba(15,35,64,.07); }
 .panel-heading { margin-bottom: 12px; }
+.panel-heading-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 .panel-heading h2 { color: #183153; font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
 .eyebrow-muted { color: #64748b; font-size: 10px; }
 .request-list { border-top: 1px solid #e8edf4; }
